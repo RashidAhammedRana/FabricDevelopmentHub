@@ -32,6 +32,7 @@ namespace FabricDevelopmentHub.Data
         public virtual DbSet<TblSingeing> TblSingeing { get; set; }
         public virtual DbSet<TblSqueezing> TblSqueezing { get; set; }
         public virtual DbSet<TblBrush> TblBrushe { get; set; }
+        public virtual DbSet<TblPeach> TblPeach { get; set; }
         public virtual DbSet<TblCompacting> TblCompacting { get; set; }
         public virtual DbSet<TblOtherProcess> TblOtherProcess { get; set; }
         public virtual DbSet<TblLabDetails> TblLabDetails { get; set; }
@@ -504,6 +505,27 @@ namespace FabricDevelopmentHub.Data
             {
                 entity.HasKey(e => e.Trid);
                 entity.ToTable("TBL_BRUSH");
+                entity.Property(e => e.Trid).HasColumnName("TRID");
+                entity.Property(e => e.ADia).HasColumnName("A_DIA");
+                entity.Property(e => e.AGsm).HasColumnName("A_GSM");
+                entity.Property(e => e.Ftdid).HasColumnName("FTDID");
+                entity.Property(e => e.LCp).HasColumnName("L_CP");
+                entity.Property(e => e.LDrumSpeed).HasColumnName("L_DRUM_SPEED");
+                entity.Property(e => e.LPile).HasColumnName("L_PILE");
+                entity.Property(e => e.LTension).HasColumnName("L_TENSION");
+                entity.Property(e => e.McSpeed).HasColumnName("MC_SPEED");
+                entity.Property(e => e.UCp).HasColumnName("U_CP");
+                entity.Property(e => e.UDrumSpeed).HasColumnName("U_DRUM_SPEED");
+                entity.Property(e => e.UPile).HasColumnName("U_PILE");
+                entity.Property(e => e.UTension).HasColumnName("U_TENSION");
+                entity.Property(e => e.ShearingBladePosition).HasMaxLength(50).HasColumnName("SHEARING_BLADE_POSITION");
+                entity.Property(e => e.ShearingSpeed).HasMaxLength(50).HasColumnName("SHEARING_SPEED");
+            });
+
+            modelBuilder.Entity<TblPeach>(entity =>
+            {
+                entity.HasKey(e => e.Trid);
+                entity.ToTable("TBL_PEACH");
                 entity.Property(e => e.Trid).HasColumnName("TRID");
                 entity.Property(e => e.ADia).HasColumnName("A_DIA");
                 entity.Property(e => e.AGsm).HasColumnName("A_GSM");

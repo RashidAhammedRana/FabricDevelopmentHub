@@ -135,6 +135,7 @@ namespace FabricDevelopmentHub.Controllers
             model.TblSingeing = new TblSingeing();
             model.TblSqueezing = new TblSqueezing();
             model.TblBrush = new TblBrush();
+            model.TblPeach = new TblPeach();
             model.TblCompacting = new TblCompacting();
             model.TblOtherProcess = new TblOtherProcess();
 
@@ -424,6 +425,15 @@ namespace FabricDevelopmentHub.Controllers
 
                     _context.TblBrushe.Add(
                         model.TblBrush);
+                }
+
+                // SAVE PEACH
+                if (model.TblPeach != null)
+                {
+                    model.TblPeach.Ftdid = ftdId;
+
+                    _context.TblPeach.Add(
+                        model.TblPeach);
                 }
 
 
@@ -759,6 +769,9 @@ namespace FabricDevelopmentHub.Controllers
                 TblBrush =
                     await _context.TblBrushe
                         .FirstOrDefaultAsync(x => x.Ftdid == id),
+                TblPeach =
+                    await _context.TblPeach
+                        .FirstOrDefaultAsync(x => x.Ftdid == id),
 
                 TblCompacting =
                     await _context.TblCompacting
@@ -790,6 +803,7 @@ namespace FabricDevelopmentHub.Controllers
             model.TblSingeing ??= new TblSingeing();
             model.TblSqueezing ??= new TblSqueezing();
             model.TblBrush ??= new TblBrush();
+            model.TblPeach ??= new TblPeach();
             model.TblCompacting ??= new TblCompacting();
             model.TblOtherProcess ??= new TblOtherProcess();
 
@@ -1171,8 +1185,8 @@ namespace FabricDevelopmentHub.Controllers
                         foreach (var property in entry.Metadata.GetProperties())
                         {
                             // Never update Primary Key or Foreign Key
-                            if (property.Name == nameof(stenterAb.Trid) ||
-                                property.Name == nameof(stenterAb.Ftdid))
+                            if (property.Name == nameof(singeing.Trid) ||
+                                property.Name == nameof(singeing.Ftdid))
                             {
                                 continue;
                             }
@@ -1210,8 +1224,8 @@ namespace FabricDevelopmentHub.Controllers
                         foreach (var property in entry.Metadata.GetProperties())
                         {
                             // Never update Primary Key or Foreign Key
-                            if (property.Name == nameof(stenterAb.Trid) ||
-                                property.Name == nameof(stenterAb.Ftdid))
+                            if (property.Name == nameof(squeezing.Trid) ||
+                                property.Name == nameof(squeezing.Ftdid))
                             {
                                 continue;
                             }
@@ -1246,8 +1260,8 @@ namespace FabricDevelopmentHub.Controllers
                         foreach (var property in entry.Metadata.GetProperties())
                         {
                             // Never update Primary Key or Foreign Key
-                            if (property.Name == nameof(stenterAb.Trid) ||
-                                property.Name == nameof(stenterAb.Ftdid))
+                            if (property.Name == nameof(brush.Trid) ||
+                                property.Name == nameof(brush.Ftdid))
                             {
                                 continue;
                             }
@@ -1269,6 +1283,42 @@ namespace FabricDevelopmentHub.Controllers
                     _context.TblBrushe.Add(model.TblBrush);
                 }
 
+                // UPDATE PEACH
+                var peach = await _context.TblPeach.FirstOrDefaultAsync(x => x.Ftdid == id);
+                if (peach != null)
+                {
+                    if (model.TblPeach != null)
+                    {
+                        var source = model.TblPeach;
+
+                        var entry = _context.Entry(peach);
+
+                        foreach (var property in entry.Metadata.GetProperties())
+                        {
+                            // Never update Primary Key or Foreign Key
+                            if (property.Name == nameof(peach.Trid) ||
+                                property.Name == nameof(peach.Ftdid))
+                            {
+                                continue;
+                            }
+
+                            var sourceProperty = source.GetType()
+                                .GetProperty(property.Name);
+
+                            if (sourceProperty != null)
+                            {
+                                entry.Property(property.Name).CurrentValue =
+                                    sourceProperty.GetValue(source);
+                            }
+                        }
+                    }
+                }
+                else if (model.TblPeach != null)
+                {
+                    model.TblPeach.Ftdid = id;
+                    _context.TblPeach.Add(model.TblPeach);
+                }
+
                 // UPDATE COMPACTING
                 var compacting = await _context.TblCompacting.FirstOrDefaultAsync(x => x.Ftdid == id);
                 if (compacting != null)
@@ -1282,8 +1332,8 @@ namespace FabricDevelopmentHub.Controllers
                         foreach (var property in entry.Metadata.GetProperties())
                         {
                             // Never update Primary Key or Foreign Key
-                            if (property.Name == nameof(stenterAb.Trid) ||
-                                property.Name == nameof(stenterAb.Ftdid))
+                            if (property.Name == nameof(compacting.Trid) ||
+                                property.Name == nameof(compacting.Ftdid))
                             {
                                 continue;
                             }
@@ -1314,13 +1364,13 @@ namespace FabricDevelopmentHub.Controllers
                     {
                         var source = model.TblOtherProcess;
 
-                        var entry = _context.Entry(squeezing);
+                        var entry = _context.Entry(otherProcess);
 
                         foreach (var property in entry.Metadata.GetProperties())
                         {
                             // Never update Primary Key or Foreign Key
-                            if (property.Name == nameof(stenterAb.Trid) ||
-                                property.Name == nameof(stenterAb.Ftdid))
+                            if (property.Name == nameof(otherProcess.Trid) ||
+                                property.Name == nameof(otherProcess.Ftdid))
                             {
                                 continue;
                             }

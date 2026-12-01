@@ -2130,33 +2130,13 @@
                     </div>
                     <!-- For Brush-->
                     <div class="ftd-section">
-
                         <div class="ftd-section-header">
                             <h6 class="ftd-section-title">
                                 Brush/Peach
                             </h6>
                         </div>
-
                         <hr class="ftd-section-line" />
-
                         <div class="row g-3">
-
-                            <!-- Show Only FTD No.--!>
-                            @* <div class="col-lg-2 col-md-3 col-sm-6">
-                                <label class="form-label">FTD No.</label>
-                                <div class="form-control bg-light">
-                                    <span class="text-dark">
-                                        @Model.TblFtdMaster.FtdNo
-                                    </span>
-                                </div>
-                            </div> *@
-                            <!-- FTD ID -->
-                            @* <div class="col-lg-2 col-md-3 col-sm-6">
-                                <label asp-for="TblBrush.Ftdid" class="form-label">FTD ID</label>
-                                <input asp-for="TblBrush.Ftdid"class="form-control"type="number" readonly />
-                                <span asp-validation-for="TblBrush.Ftdid" class="text-danger"></span>
-                            </div> *@
-
                             <!-- UPile -->
                             <div class="col-lg-2 col-md-3 col-sm-6">
                                 <label asp-for="TblBrush.UPile" class="form-label">U.Pile</label>
@@ -2236,7 +2216,95 @@
                                 <span asp-validation-for="TblBrush.ShearingSpeed" class="text-danger"></span>
                             </div>
                         </div>
-
+                    </div>
+                    <!-- For Peach-->
+                    <div class="ftd-section">
+                        <div class="ftd-section-header">
+                            <h6 class="ftd-section-title">
+                                Peach
+                            </h6>
+                        </div>
+                        <hr class="ftd-section-line" />
+                        <div class="row g-3">
+                            <!-- UPile -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.UPile" class="form-label">U.Pile</label>
+                                <input asp-for="TblPeach.UPile" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.UPile" class="text-danger"></span>
+                            </div>
+                            <!-- LPile -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.LPile" class="form-label">L.Pile</label>
+                                <input asp-for="TblPeach.LPile" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.LPile" class="text-danger"></span>
+                            </div>
+                            <!-- UCp -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.UCp" class="form-label">U.CP</label>
+                                <input asp-for="TblPeach.UCp" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.UCp" class="text-danger"></span>
+                            </div>
+                            <!-- LCp -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.LCp" class="form-label">L.CP</label>
+                                <input asp-for="TblPeach.LCp" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.LCp" class="text-danger"></span>
+                            </div>
+                            <!-- UDrumSpeed -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.UDrumSpeed" class="form-label">U.Drum Speed</label>
+                                <input asp-for="TblPeach.UDrumSpeed" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.UDrumSpeed" class="text-danger"></span>
+                            </div>
+                            <!-- LDrumSpeed -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.LDrumSpeed" class="form-label">L.Drum Speed</label>
+                                <input asp-for="TblPeach.LDrumSpeed" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.LDrumSpeed" class="text-danger"></span>
+                            </div>
+                            <!-- UTension -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.UTension" class="form-label">U.Tension</label>
+                                <input asp-for="TblPeach.UTension" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.UTension" class="text-danger"></span>
+                            </div>
+                            <!-- LTension -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.LTension" class="form-label">L.Tension</label>
+                                <input asp-for="TblPeach.LTension" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.LTension" class="text-danger"></span>
+                            </div>
+                            <!-- McSpeed -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.McSpeed" class="form-label">Mc.Speed</label>
+                                <input asp-for="TblPeach.McSpeed" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.McSpeed" class="text-danger"></span>
+                            </div>
+                            <!-- ADia -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.ADia" class="form-label">A.Dia</label>
+                                <input asp-for="TblPeach.ADia" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.ADia" class="text-danger"></span>
+                            </div>
+                            <!-- AGsm -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.AGsm" class="form-label">A.Gsm</label>
+                                <input asp-for="TblPeach.AGsm" class="form-control" type="number" step="any" />
+                                <span asp-validation-for="TblPeach.AGsm" class="text-danger"></span>
+                            </div>
+                            <!-- ShearingBladePosition -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.ShearingBladePosition" class="form-label">Shearing-Blade Position</label>
+                                <input asp-for="TblPeach.ShearingBladePosition" class="form-control" type="text" step="any" />
+                                <span asp-validation-for="TblPeach.ShearingBladePosition" class="text-danger"></span>
+                            </div>
+                            <!-- ShearingSpeed -->
+                            <div class="col-lg-2 col-md-3 col-sm-6">
+                                <label asp-for="TblPeach.ShearingSpeed" class="form-label">Shearing-Speed</label>
+                                <input asp-for="TblPeach.ShearingSpeed" class="form-control" type="text" step="any" />
+                                <span asp-validation-for="TblPeach.ShearingSpeed" class="text-danger"></span>
+                            </div>
+                        </div>
                     </div>
                     <!-- For AB-->
                     <div class="ftd-section">
