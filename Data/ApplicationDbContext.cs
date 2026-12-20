@@ -195,6 +195,7 @@ namespace FabricDevelopmentHub.Data
                     .HasColumnName("FABRICATION");
                 entity.Property(e => e.FinDia).HasColumnName("FIN_DIA");
                 entity.Property(e => e.FinDiaType).HasMaxLength(50).HasColumnName("FIN_DIA_TYPE");
+                entity.Property(e => e.BodyPartFullName).HasMaxLength(50).HasColumnName("BODY_PART");
                 entity.Property(e => e.FinGsm).HasColumnName("FIN_GSM");
                 entity.Property(e => e.Ftdid).HasColumnName("FTDID");
                 entity.Property(e => e.ReqDia).HasMaxLength(50).HasColumnName("REQ_DIA");

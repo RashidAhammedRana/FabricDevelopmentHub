@@ -153,7 +153,21 @@ namespace FabricDevelopmentHub.Controllers
                 .Select(x => new SelectListItem
                 {
                     Value = $"{x.INTERNAL_REF}|{x.BATCH_NO}",
-                    Text = $"{x.INTERNAL_REF} - {x.BATCH_NO}"
+                    Text = $"{x.BUYER_NAME} ~ {x.INTERNAL_REF} ~ {x.BATCH_NO}"
+                })
+                .ToList();
+
+            var buyerList = await _context.Database
+                .SqlQueryRaw<BuyerDto>(
+                    "EXEC SP_GET_FTD_BUYER_LIST"
+                )
+                .ToListAsync();
+
+            ViewBag.BuyerList = buyerList
+                .Select(x => new SelectListItem
+                {
+                    Value = $"{x.BUYER_NAME}",
+                    Text = $"{x.BUYER_NAME}"
                 })
                 .ToList();
 
@@ -241,14 +255,35 @@ namespace FabricDevelopmentHub.Controllers
                 // SAVE FABRIC DETAILS
                 // -------------------------------------------------
 
+                //if (model.TblFtdFabric != null)
+                //{
+                //    foreach (var item in model.TblFtdFabric)
+                //    {
+                //        item.Ftdid = ftdId;
+                //        _context.TblFtdFabrics.Add(item);
+                //    }
+                //}
+
+                // SAVE SELECTED FABRIC DETAILS ONLY
+
                 if (model.TblFtdFabric != null)
                 {
-                    foreach (var item in model.TblFtdFabric)
+                    var selectedFabrics = model.TblFtdFabric
+                        .Where(x => x.IsSelected)
+                        .ToList();
+
+                    if (selectedFabrics.Any())
                     {
-                        item.Ftdid = ftdId;
-                        _context.TblFtdFabrics.Add(item);
+                        foreach (var item in selectedFabrics)
+                        {
+                            item.Ftdid = ftdId;
+
+                            _context.TblFtdFabrics.Add(item);
+                        }
                     }
                 }
+
+
 
 
                 // -------------------------------------------------
@@ -1543,13 +1578,24 @@ namespace FabricDevelopmentHub.Controllers
         // =========================================================
 
         [HttpGet]
-        public async Task<IActionResult> GetControlDetails(string internalRef)
+        public async Task<IActionResult> GetControlDetails(
+            string buyerName,
+            string internalRef)
         {
             try
             {
                 // -------------------------------------------------
-                // VALIDATE INTERNAL REF
+                // VALIDATE PARAMETERS
                 // -------------------------------------------------
+
+                if (string.IsNullOrWhiteSpace(buyerName))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Buyer Name is required."
+                    });
+                }
 
                 if (string.IsNullOrWhiteSpace(internalRef))
                 {
@@ -1560,27 +1606,28 @@ namespace FabricDevelopmentHub.Controllers
                     });
                 }
 
-
                 // -------------------------------------------------
                 // GET MASTER DATA
-                // SP PARAMETER:
+                // SP PARAMETERS:
+                // @BUYER_NAME
                 // @INTERNAL_REF
                 // -------------------------------------------------
 
                 var result = await _context.Database
                     .SqlQueryRaw<FTDMasterDto>(
-                        "EXEC dbo.SP_GET_FTD_SAMPLE_MASTER @INTERNAL_REF = {0}",
+                        @"EXEC dbo.SP_GET_FTD_SAMPLE_MASTER_R
+                    @BUYER_NAME = {0},
+                    @INTERNAL_REF = {1}",
+                        buyerName,
                         internalRef
                     )
                     .ToListAsync();
-
 
                 // -------------------------------------------------
                 // GET FIRST RECORD
                 // -------------------------------------------------
 
                 var master = result.FirstOrDefault();
-
 
                 // -------------------------------------------------
                 // NO DATA FOUND
@@ -1591,12 +1638,12 @@ namespace FabricDevelopmentHub.Controllers
                     return NotFound(new
                     {
                         success = false,
-                        message =
-                            "No master data found for Internal Ref: "
-                            + internalRef
+                        message = "No master data found for Buyer: "
+                                  + buyerName
+                                  + " and Internal Ref: "
+                                  + internalRef
                     });
                 }
-
 
                 // -------------------------------------------------
                 // RETURN JSON
@@ -1616,8 +1663,7 @@ namespace FabricDevelopmentHub.Controllers
                         sysReq = master.SysReq,
                         buyerName = master.BuyerName,
                         bookingNo = master.BookingNo,
-                        batchNo = master.BatchNo,
-                        fso = master.Fso,
+                        fso = master.Fso
                     }
                 });
             }
@@ -1633,46 +1679,54 @@ namespace FabricDevelopmentHub.Controllers
                 Console.WriteLine(ex.ToString());
                 Console.WriteLine("======================================");
 
-
                 return StatusCode(500, new
                 {
                     success = false,
-
-                    message =
-                        "An error occurred while loading Control details.",
-
+                    message = "An error occurred while loading Control details.",
                     error = ex.Message,
-
-                    innerError =
-                        ex.InnerException?.Message
+                    innerError = ex.InnerException?.Message
                 });
             }
         }
 
 
 
+
         // =========================================================
-        // GET FABRIC DETAILS BY BATCH
+        // GET FABRIC DETAILS BY BUYER and CONTROL
         // =========================================================
 
+
         [HttpGet]
-        public async Task<IActionResult> GetFabricDetails(string batchNo)
+        public async Task<IActionResult> GetFabricDetails(string buyerName, string internalRef)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(batchNo))
+                if (string.IsNullOrWhiteSpace(buyerName))
                 {
                     return BadRequest(new
                     {
                         success = false,
-                        message = "Batch No is required."
+                        message = "Buyer Name is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(internalRef))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Internal Ref is required."
                     });
                 }
 
                 var result = await _context.Database
                     .SqlQueryRaw<FTDFabricDto>(
-                        "EXEC dbo.SP_GET_FTD_FABRIC_DETAILS @BATCH_NO = {0}",
-                        batchNo
+                        @"EXEC dbo.SP_GET_FTD_FABRIC_DETAILS_R
+                    @BUYER_NAME = {0},
+                    @INTERNAL_REF = {1}",
+                        buyerName,
+                        internalRef
                     )
                     .ToListAsync();
 
@@ -1687,6 +1741,7 @@ namespace FabricDevelopmentHub.Controllers
                         construction = x.Construction,
                         colorTypeId = x.ColorTypeId,
                         colorName = x.ColorName,
+                        bodyPartFullName = x.BodyPartFullName,
                         gsmWeight = x.GsmWeight,
                         dia = x.Dia,
                         diaWidth = x.DiaWidth,
@@ -1711,6 +1766,7 @@ namespace FabricDevelopmentHub.Controllers
                 });
             }
         }
+
 
         // GET YARN DETAILS BY BATCH
         // =========================================================
@@ -2019,15 +2075,39 @@ namespace FabricDevelopmentHub.Controllers
             }
         }
 
-        // =========================================================
-        // CONTROL DTO
-        // =========================================================
+        [HttpGet]
+        public async Task<IActionResult> GetControlByBuyer(string buyer)
+        {
+            var controlList = await _context.Database
+                .SqlQueryRaw<FTDControlDto>(
+                    "EXEC dbo.SP_GET_FTD_CONTROL_LIST"
+                )
+                .ToListAsync();
 
+            var result = controlList
+                .Where(x => x.BUYER_NAME == buyer)
+                .Select(x => new
+                {
+                    value = $"{x.INTERNAL_REF}",
+                    text = $"{x.INTERNAL_REF}"
+                })
+                .ToList();
+
+            return Json(result);
+        }
+
+        // CONTROL DTO
         public class FTDControlDto
         {
             public string? INTERNAL_REF { get; set; }
 
             public string? BATCH_NO { get; set; }
+            public string? BUYER_NAME { get; set; }
+        }
+
+        public class BuyerDto
+        {
+            public string? BUYER_NAME { get; set; }
         }
 
 
@@ -2051,7 +2131,7 @@ namespace FabricDevelopmentHub.Controllers
 
             public string? BookingNo { get; set; }
 
-            public string? BatchNo { get; set; }
+            //public string? BatchNo { get; set; }
             public string? Fso { get; set; }
         }
 
@@ -2065,6 +2145,7 @@ namespace FabricDevelopmentHub.Controllers
             public string? BookingNo { get; set; }
 
             public string? FabricDescription { get; set; }
+            public string? BodyPartFullName { get; set; }
 
             public string? Construction { get; set; }
 

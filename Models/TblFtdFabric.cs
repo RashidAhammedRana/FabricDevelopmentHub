@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FabricDevelopmentHub.Models;
 
@@ -16,6 +17,7 @@ public partial class TblFtdFabric
     public string? ColorType { get; set; }
 
     public string? Fabrication { get; set; }
+    public string? BodyPartFullName { get; set; }
 
     public string? ReqDia { get; set; }
 
@@ -38,4 +40,7 @@ public partial class TblFtdFabric
     public string? UpdatedBy { get; set; }
 
     public virtual TblFtdMaster? Ftd { get; set; }
+
+    [NotMapped]
+    public bool IsSelected { get; set; }
 }
