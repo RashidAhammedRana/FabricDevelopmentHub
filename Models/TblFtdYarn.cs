@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace FabricDevelopmentHub.Models;
 
@@ -13,6 +14,9 @@ public partial class TblFtdYarn
 
     public string? Construction { get; set; }
     public string? Count { get; set; }
+    public string? YarnType { get; set; }
+    public string? YarnSource { get; set; }
+    public string? Status { get; set; }
 
     public string? LotNo { get; set; }
 

@@ -190,9 +190,8 @@ namespace FabricDevelopmentHub.Data
                 entity.Property(e => e.DiaType)
                     .HasMaxLength(50)
                     .HasColumnName("DIA_TYPE");
-                entity.Property(e => e.Fabrication)
-                    .HasMaxLength(250)
-                    .HasColumnName("FABRICATION");
+                entity.Property(e => e.Construction).HasMaxLength(50).HasColumnName("CONSTRUCTION");
+                entity.Property(e => e.Fabrication).HasMaxLength(250).HasColumnName("FABRICATION");
                 entity.Property(e => e.FinDia).HasColumnName("FIN_DIA");
                 entity.Property(e => e.FinDiaType).HasMaxLength(50).HasColumnName("FIN_DIA_TYPE");
                 entity.Property(e => e.BodyPartFullName).HasMaxLength(50).HasColumnName("BODY_PART");
@@ -307,7 +306,10 @@ namespace FabricDevelopmentHub.Data
                 entity.Property(e => e.LotNo)
                     .HasMaxLength(50)
                     .HasColumnName("LOT_NO");
-                entity.Property(e => e.Remarks).HasMaxLength(50).HasColumnName("REMARKS");
+                entity.Property(e => e.Remarks).HasMaxLength(250).HasColumnName("REMARKS");
+                entity.Property(e => e.YarnType).HasMaxLength(50).HasColumnName("YARN_TYPE");
+                entity.Property(e => e.YarnSource).HasMaxLength(50).HasColumnName("YARN_SOURCE");
+                entity.Property(e => e.Status).HasMaxLength(50).HasColumnName("STATUS");
                 entity.Property(e => e.Construction).HasMaxLength(50).HasColumnName("CONSTRUCTION");
                 entity.Property(e => e.Std)
                     .HasMaxLength(50)

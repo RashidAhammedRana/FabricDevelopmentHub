@@ -15,7 +15,7 @@ public partial class TblFtdFabric
     public string? Color { get; set; }
 
     public string? ColorType { get; set; }
-
+    public string? Construction { get; set; }
     public string? Fabrication { get; set; }
     public string? BodyPartFullName { get; set; }
 

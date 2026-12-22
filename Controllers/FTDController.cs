@@ -1737,7 +1737,7 @@ namespace FabricDevelopmentHub.Controllers
                     data = result.Select(x => new
                     {
                         bookingNo = x.BookingNo,
-                        fabricDescription = x.FabricDescription,
+                        fabrication = x.Fabrication,
                         construction = x.Construction,
                         colorTypeId = x.ColorTypeId,
                         colorName = x.ColorName,
@@ -2143,22 +2143,14 @@ namespace FabricDevelopmentHub.Controllers
         public class FTDFabricDto
         {
             public string? BookingNo { get; set; }
-
-            public string? FabricDescription { get; set; }
+            public string? Fabrication { get; set; }
             public string? BodyPartFullName { get; set; }
-
             public string? Construction { get; set; }
-
             public string? ColorTypeId { get; set; }
-
             public string? ColorName { get; set; }
-
             public decimal? GsmWeight { get; set; }
-
             public string? Dia { get; set; }
-
             public string? DiaWidth { get; set; }
-
             public decimal? DtlsId { get; set; }
         }
 
@@ -2168,6 +2160,8 @@ namespace FabricDevelopmentHub.Controllers
             public string? Lot { get; set; }
             public string? Brand { get; set; }
             public string? Construction { get; set; }
+            public string? Type { get; set; }
+            public string? Source { get; set; }
         }
 
         public class FTDKnitDto
@@ -2780,6 +2774,78 @@ namespace FabricDevelopmentHub.Controllers
                     success = false,
                     exists = false,
                     message = ex.Message
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetYarnDetailsByConstruction(string buyer, string control, string construction)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(control))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Internal Ref is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(buyer))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Buyer Name is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(construction))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Construction is required."
+                    });
+                }
+
+                var result = await _context.Database
+                    .SqlQueryRaw<FTDYarnDto>(
+                        @"EXEC dbo.SP_GET_YARN_DETAILS_R
+                    @INTERNAL_REF = {0},
+                    @BUYER_NAME = {1},
+                    @CONSTRUCTION = {2}",
+                        control,
+                        buyer,
+                        construction
+                    )
+                    .ToListAsync();
+
+                return Json(new
+                {
+                    success = true,
+
+                    data = result.Select(x => new
+                    {
+                        count = x.Count,
+                        lot = x.Lot,
+                        brand = x.Brand,
+                        construction = x.Construction,
+                        type = x.Type,
+                        source = x.Source
+                        //buyerName = x.BuyerName
+                    }).ToList()
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "An error occurred while loading Yarn details.",
+                    error = ex.Message,
+                    innerError = ex.InnerException?.Message
                 });
             }
         }
