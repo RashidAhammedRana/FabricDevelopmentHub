@@ -157,6 +157,16 @@ namespace FabricDevelopmentHub.Controllers
                 })
                 .ToList();
 
+            var batchList = await _context.Database.SqlQueryRaw<FTDBatchDto>("EXEC dbo.SP_GET_FTD_BATCH_LIST").ToListAsync();
+
+            ViewBag.BatchList = batchList
+                .Select(x => new SelectListItem
+                {
+                    Value = $"{x.BATCH_NO}",
+                    Text = $"{x.BATCH_NO}"
+                })
+                .ToList();
+
             var buyerList = await _context.Database
                 .SqlQueryRaw<BuyerDto>(
                     "EXEC SP_GET_FTD_BUYER_LIST"
@@ -2078,19 +2088,49 @@ namespace FabricDevelopmentHub.Controllers
         [HttpGet]
         public async Task<IActionResult> GetControlByBuyer(string buyer)
         {
-            var controlList = await _context.Database
+            if (string.IsNullOrWhiteSpace(buyer))
+                return Json(new List<object>());
+
+            var result = await _context.Database
+                .SqlQueryRaw<FTDControlDto>(
+                    @"EXEC dbo.SP_GET_FTD_CONTROL_LIST_R
+              @BUYER_NAME = {0}",
+                    buyer
+                )
+                .ToListAsync();
+
+            var controlList = result
+                .Select(x => new
+                {
+                    value = x.INTERNAL_REF,
+                    text = x.INTERNAL_REF
+                })
+                .Distinct()
+                .ToList();
+
+            return Json(controlList);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetBatchByControl(string control)
+        {
+            if (string.IsNullOrWhiteSpace(control))
+                return Json(new List<object>());
+
+            var batchList = await _context.Database
                 .SqlQueryRaw<FTDControlDto>(
                     "EXEC dbo.SP_GET_FTD_CONTROL_LIST"
                 )
                 .ToListAsync();
 
-            var result = controlList
-                .Where(x => x.BUYER_NAME == buyer)
+            var result = batchList
+                .Where(x => x.INTERNAL_REF == control)
                 .Select(x => new
                 {
-                    value = $"{x.INTERNAL_REF}",
-                    text = $"{x.INTERNAL_REF}"
+                    value = x.BATCH_NO,
+                    text = x.BATCH_NO
                 })
+                .Distinct()
                 .ToList();
 
             return Json(result);
@@ -2103,6 +2143,12 @@ namespace FabricDevelopmentHub.Controllers
 
             public string? BATCH_NO { get; set; }
             public string? BUYER_NAME { get; set; }
+        }
+
+        // BATCH DTO
+        public class FTDBatchDto
+        {
+            public string? BATCH_NO { get; set; }
         }
 
         public class BuyerDto
@@ -2174,6 +2220,7 @@ namespace FabricDevelopmentHub.Controllers
             public string? COMPANY_NAME { get; set; }
 
             public string? MACHINE_NO { get; set; }
+            public string? BRAND { get; set; }
 
             public string? MACHINE_DIA { get; set; }
 
@@ -2779,7 +2826,7 @@ namespace FabricDevelopmentHub.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetYarnDetailsByConstruction(string buyer, string control, string construction)
+        public async Task<IActionResult> GetYarnDetailsByConstruction(string buyer, string control, string construction, string color, string bodyPart)
         {
             try
             {
@@ -2809,16 +2856,36 @@ namespace FabricDevelopmentHub.Controllers
                         message = "Construction is required."
                     });
                 }
+                if (string.IsNullOrWhiteSpace(color))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Color is required."
+                    });
+                }
+                if (string.IsNullOrWhiteSpace(bodyPart))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Body Part is required."
+                    });
+                }
 
                 var result = await _context.Database
                     .SqlQueryRaw<FTDYarnDto>(
-                        @"EXEC dbo.SP_GET_YARN_DETAILS_R
+                        @"EXEC dbo.SP_GET_YARN_DETAILS_RR
                     @INTERNAL_REF = {0},
                     @BUYER_NAME = {1},
-                    @CONSTRUCTION = {2}",
+                    @CONSTRUCTION = {2},
+                    @COLOR_NAME = {3},
+                    @BODY_PART_FULL_NAME = {4}",
                         control,
                         buyer,
-                        construction
+                        construction,
+                        color,
+                        bodyPart
                     )
                     .ToListAsync();
 
@@ -2849,6 +2916,106 @@ namespace FabricDevelopmentHub.Controllers
                 });
             }
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetKnitDetailsByConstruction(string buyer, string control, string construction, string color,string bodyPart)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(control))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Internal Ref is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(buyer))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Buyer Name is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(construction))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Construction is required."
+                    });
+                }
+                if (string.IsNullOrWhiteSpace(color))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Color is required."
+                    });
+                }
+                if (string.IsNullOrWhiteSpace(bodyPart))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Body Part is required."
+                    });
+                }
+
+                var result = await _context.Database
+                    .SqlQueryRaw<FTDKnitDto>(
+                        @"EXEC dbo.SP_GET_FTD_KNIT_DETAILS_RRR
+                    @INTERNAL_REF = {0},
+                    @BUYER_NAME = {1},
+                    @CONSTRUCTION = {2},
+                    @COLOR_NAME = {3},
+                    @BODY_PART_FULL_NAME = {4}",
+
+                        control,
+                        buyer,
+                        construction,
+                        color,
+                        bodyPart
+                    )
+                    .ToListAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    count = result.Count,
+
+                    data = result.Select(x => new
+                    {
+                        programNo = x.PROGRAM_NO,
+                        construction = x.CONSTRUCTION,
+                        source = x.KNITTING_SOURCE,
+                        knitCom = x.COMPANY_NAME,
+                        mcNo = x.MACHINE_NO,
+                        mcDia = x.MACHINE_DIA,
+                        mcGauge = x.MACHINE_GG,
+                        sl = x.STITCH_LENGTH,
+                        measurement = x.MEASUREMENT,
+                        colorName = x.COLOR_NAME,
+                        uom = x.UOM,
+                        feederNo = x.TOTFIDDER
+                    }).ToList()
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "An error occurred while loading Knit details.",
+                    error = ex.Message,
+                    innerError = ex.InnerException?.Message
+                });
+            }
+        }
+
     }
 
 }
