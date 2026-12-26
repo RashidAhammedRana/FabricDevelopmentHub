@@ -501,7 +501,7 @@
                                 <span asp-validation-for="TblFtdMaster.Company"
                                       class="text-danger"></span>
                             </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6">
+                            @* <div class="col-lg-2 col-md-4 col-sm-6">
                                 <label asp-for="TblFtdMaster.WorkingCompany"
                                        class="form-label">
                                     Working Company
@@ -515,7 +515,7 @@
 
                                 <span asp-validation-for="TblFtdMaster.WorkingCompany"
                                       class="text-danger"></span>
-                            </div>
+                            </div> *@
 
                             @* <div class="col-lg-2 col-md-4 col-sm-6">
                                 <label class="form-label">
@@ -598,21 +598,6 @@
                                       class="text-danger"></span>
                             </div> *@
 
-                            <div class="col-lg-4 col-md-4 col-sm-4">
-                                <label asp-for="TblFtdMaster.StyleRef"
-                                       class="form-label">
-                                    Style Ref.
-                                    <span class="text-danger">*</span>
-                                </label>
-
-                                <input asp-for="TblFtdMaster.StyleRef"
-                                       id="TblFtdMaster_StyleRef"
-                                       class="form-control readonly-field"
-                                       readonly />
-
-                                <span asp-validation-for="TblFtdMaster.StyleRef"
-                                      class="text-danger"></span>
-                            </div>
                             <div class="col-lg-2 col-md-4 col-sm-6">
                                 <label asp-for="TblFtdMaster.Fso"
                                        class="form-label">
@@ -628,6 +613,22 @@
                                 <span asp-validation-for="TblFtdMaster.Fso"
                                       class="text-danger"></span>
                             </div>
+                            <div class="col-lg-4 col-md-4 col-sm-4">
+                                <label asp-for="TblFtdMaster.StyleRef"
+                                       class="form-label">
+                                    Style Ref.
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input asp-for="TblFtdMaster.StyleRef"
+                                       id="TblFtdMaster_StyleRef"
+                                       class="form-control readonly-field"
+                                       readonly />
+
+                                <span asp-validation-for="TblFtdMaster.StyleRef"
+                                      class="text-danger"></span>
+                            </div>
+
 
                         </div>
 
