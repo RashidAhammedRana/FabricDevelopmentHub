@@ -685,6 +685,9 @@
                                                            class="form-check-input fabric-checkbox"
                                                            name="TblFtdFabric[@i].IsSelected"
                                                            value="true" />
+                                                    <input type="hidden"
+                                                           name="TblFtdFabric[@i].IsSelected"
+                                                           value="false" />
                                                 </td>
 
                                                 <td class="text-center row-number">
@@ -1660,7 +1663,7 @@
                                 </label>
 
                                 <select id="LabDipNo"
-                                        name="TblLabDetails.LabDipNo"
+                                        name="TblLabDetails[0].LabDipNo"
                                         class="form-select"
                                         required>
                                     <option value="">
@@ -2644,17 +2647,17 @@
                             <!-- COMMENTS -->
 
                             <div class="col-lg-4 col-md-4 col-sm-6">
-                                <label asp-for="TblFinishProcessHeatset.Comments"
+                                <label asp-for="TblFinishProcessStenteringAb.Comments"
                                        class="form-label">
                                     Comments
                                 </label>
 
-                                <input asp-for="TblFinishProcessHeatset.Comments"
+                                <input asp-for="TblFinishProcessStenteringAb.Comments"
                                        class="form-control"
                                        type="text"
                                        step="any" />
 
-                                <span asp-validation-for="TblFinishProcessHeatset.Comments"
+                                <span asp-validation-for="TblFinishProcessStenteringAb.Comments"
                                       class="text-danger"></span>
                             </div>
 
@@ -2775,9 +2778,9 @@
 
                             <!-- Comments -->
                             <div class="col-lg-4 col-md-4 col-sm-6">
-                                <label asp-for="TblFinishProcessStenteringAb.Comments" class="form-label"> Comments </label>
-                                <input asp-for="TblFinishProcessStenteringAb.Comments" class="form-control" type="text" step="any" />
-                                <span asp-validation-for="TblFinishProcessStenteringAb.Comments" class="text-danger"></span>
+                                <label asp-for="TblCompacting.Comments" class="form-label"> Comments </label>
+                                <input asp-for="TblCompacting.Comments" class="form-control" type="text" step="any" />
+                                <span asp-validation-for="TblCompacting.Comments" class="text-danger"></span>
                             </div>
                         </div>
                     </div>
@@ -3115,35 +3118,49 @@
 
         form.addEventListener('submit', function (event) {
 
-            // Prevent invalid form submission
+            // ১. Fabric row: শুধু selected row রাখুন + re-index
+            $('#fabricTableBody .fabric-row').each(function () {
+                const $row = $(this);
+                const isChecked = $row.find('.fabric-checkbox').is(':checked');
+                if (!isChecked) {
+                    $row.remove();
+                }
+            });
+
+            $('#fabricTableBody .fabric-row').each(function (newIndex) {
+                $(this).find('input, select').each(function () {
+                    const name = $(this).attr('name');
+                    if (name) {
+                        const updated = name.replace(
+                            /TblFtdFabric\[\d+\]/,
+                            'TblFtdFabric[' + newIndex + ']'
+                        );
+                        $(this).attr('name', updated);
+                    }
+                });
+            });
+
+            // ২. Form validation
             if (!form.checkValidity()) {
                 form.reportValidity();
                 return;
             }
 
-            // Prevent duplicate submission
+            // ৩. Duplicate submission prevent
             if (saveBtn.disabled) {
                 event.preventDefault();
                 return;
             }
 
-            // Show loader
+            // ৪. Loader দেখান
             loader.style.display = 'flex';
-
-            if (spinner) {
-                spinner.style.display = 'inline-block';
-            }
-
-            if (btnText) {
-                btnText.textContent = 'Saving...';
-            }
-
+            if (spinner) spinner.style.display = 'inline-block';
+            if (btnText) btnText.textContent = 'Saving...';
             saveBtn.disabled = true;
 
         });
 
     });
-
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
@@ -3766,10 +3783,8 @@
                         const row = `
                             <tr class="fabric-row">
                                 <td class="text-center">
-                                    <input type="checkbox"
-                                        class="form-check-input fabric-checkbox"
-                                        name="TblFtdFabric[${index}].IsSelected"
-                                        value="true" />
+                                    <input type="checkbox" class="form-check-input fabric-checkbox" name="TblFtdFabric[${index}].IsSelected" 
+                                    value="true" /> <input type="hidden" name="TblFtdFabric[${index}].IsSelected" value="false" />
                                 </td>
                                 <td class="text-center row-number">${index + 1}</td>
                                 <td><input type="text" name="TblFtdFabric[${index}].Color"
@@ -4354,139 +4369,150 @@
         // =========================================================
         // LAB DIP CHANGE
         // =========================================================
-        $("#LabDipNo").on("change", function () {
+            $("#LabDipNo").on("change", function () {
 
-            const labDipNo = $(this).val();
+        const labDipNo = $(this).val();
 
-            $("#LabProductName").val("");
-            $("#labDipRecipeTableBody").empty();
+        $("#LabProductName").val("");
+        $("#labDipRecipeTableBody").empty();
 
-            if (!labDipNo) {
-                $("#labDipRecipeTableBody").html(`
-                    <tr id="labDipRecipeEmptyRow">
-                        <td colspan="3" class="ftd-empty text-center">
-                            Please select a Lab Dip No. to view recipe details.
-                        </td>
-                    </tr>
-                `);
-                if (labDipRequest) { labDipRequest.abort(); labDipRequest = null; }
-                return;
-            }
-
+        if (!labDipNo) {
             $("#labDipRecipeTableBody").html(`
-                <tr>
+                <tr id="labDipRecipeEmptyRow">
                     <td colspan="3" class="ftd-empty text-center">
-                        Loading Lab Dip recipe details...
+                        Please select a Lab Dip No. to view recipe details.
                     </td>
                 </tr>
             `);
+            if (labDipRequest) { labDipRequest.abort(); labDipRequest = null; }
+            return;
+        }
 
-            if (labDipRequest) { labDipRequest.abort(); }
+        $("#labDipRecipeTableBody").html(`
+            <tr>
+                <td colspan="3" class="ftd-empty text-center">
+                    Loading Lab Dip recipe details...
+                </td>
+            </tr>
+        `);
 
-            labDipRequest = $.ajax({
-                url: '@Url.Action("GetLabDipDetails", "FTD")',
-                type: "GET",
-                dataType: "json",
-                data: { labDipNo: labDipNo },
+        if (labDipRequest) { labDipRequest.abort(); }
 
-                success: function (response) {
+        labDipRequest = $.ajax({
+            url: '@Url.Action("GetLabDipDetails", "FTD")',
+            type: "GET",
+            dataType: "json",
+            data: { labDipNo: labDipNo },
 
-                    if (!response || !response.success) {
-                        $("#LabProductName").val("");
-                        $("#labDipRecipeTableBody").html(`
-                            <tr>
-                                <td colspan="3" class="ftd-empty text-center">
-                                    ${escapeHtml(response?.message || "No Lab Dip details found.")}
-                                </td>
-                            </tr>
-                        `);
-                        return;
-                    }
+            success: function (response) {
 
-                    const result = response.data;
-                    let details = [];
-                    let labProductName = "";
-
-                    if (Array.isArray(result)) {
-                        details = result;
-                        labProductName = result.length > 0 ? (result[0].labProductName || "") : "";
-                    } else if (result && typeof result === "object") {
-                        details = Array.isArray(result.details) ? result.details : [];
-                        labProductName = result.labProductName || "";
-                    }
-
-                    $("#LabProductName").val(labProductName);
-                    $("#labDipRecipeTableBody").empty();
-
-                    if (details.length === 0) {
-                        $("#labDipRecipeTableBody").html(`
-                            <tr id="labDipRecipeEmptyRow">
-                                <td colspan="3" class="ftd-empty text-center">
-                                    No Lab Dip recipe details available.
-                                </td>
-                            </tr>
-                        `);
-                        return;
-                    }
-
-                    details.forEach(function (item, index) {
-
-                        const row = $("<tr>", { class: "lab-dip-recipe-row" });
-
-                        $("<td>", {
-                            class: "text-center row-number",
-                            text: index + 1
-                        }).appendTo(row);
-
-                        const recipeName =
-                            item.recipeDetails ?? item.labProductName ?? item.productName ?? "";
-                        const ratio = item.ratio ?? item.labRatio ?? "";
-
-                        $("<td>")
-                            .append(
-                                $("<input>", {
-                                    type: "text",
-                                    class: "form-control readonly-field",
-                                    readonly: true,
-                                    value: recipeName
-                                }).attr("name", `TblLabDetailsList[${index}].RecipeDetails`)
-                            )
-                            .appendTo(row);
-
-                        $("<td>")
-                            .append(
-                                $("<input>", {
-                                    type: "number",
-                                    class: "form-control",
-                                    step: "0.01",
-                                    readonly: true,
-                                    value: ratio
-                                }).attr("name", `TblLabDetailsList[${index}].Ratio`)
-                            )
-                            .appendTo(row);
-
-                        $("#labDipRecipeTableBody").append(row);
-                    });
-                },
-
-                error: function (xhr, status) {
-                    if (status === "abort") return;
-                    console.error("Lab Dip Details AJAX Error:", xhr);
+                if (!response || !response.success) {
                     $("#LabProductName").val("");
                     $("#labDipRecipeTableBody").html(`
                         <tr>
                             <td colspan="3" class="ftd-empty text-center">
-                                Unable to load Lab Dip recipe details.
+                                ${escapeHtml(response?.message || "No Lab Dip details found.")}
                             </td>
                         </tr>
                     `);
-                },
-
-                complete: function () {
-                    labDipRequest = null;
+                    return;
                 }
-            });
+
+                const result = response.data;
+                let details = [];
+                let labProductName = "";
+
+                if (Array.isArray(result)) {
+                    details = result;
+                    labProductName = result.length > 0 ? (result[0].labProductName || "") : "";
+                } else if (result && typeof result === "object") {
+                    details = Array.isArray(result.details) ? result.details : [];
+                    labProductName = result.labProductName || "";
+                }
+
+                $("#LabProductName").val(labProductName);
+                $("#labDipRecipeTableBody").empty();
+
+                if (details.length === 0) {
+                    $("#labDipRecipeTableBody").html(`
+                        <tr id="labDipRecipeEmptyRow">
+                            <td colspan="3" class="ftd-empty text-center">
+                                No Lab Dip recipe details available.
+                            </td>
+                        </tr>
+                    `);
+                    return;
+                }
+
+                details.forEach(function (item, index) {
+
+                    const row = $("<tr>", { class: "lab-dip-recipe-row" });
+
+                    $("<td>", {
+                        class: "text-center row-number",
+                        text: index + 1
+                    }).appendTo(row);
+
+                    const recipeName =
+                        item.recipeDetails ?? item.labProductName ?? item.productName ?? "";
+                    const ratio = item.ratio ?? item.labRatio ?? "";
+
+                    // ✅ LabDipNo hidden input — প্রতিটি row-এ
+                    const $recipeCell = $("<td>");
+
+                    $("<input>", {
+                        type: "hidden"
+                    })
+                    .attr("name", `TblLabDetails[${index}].LabDipNo`)
+                    .val(labDipNo)
+                    .appendTo($recipeCell);
+
+                    $("<input>", {
+                        type: "text",
+                        class: "form-control readonly-field",
+                        readonly: true,
+                        value: recipeName
+                    })
+                    .attr("name", `TblLabDetails[${index}].LabProductName`)
+                    .appendTo($recipeCell);
+
+                    $recipeCell.appendTo(row);
+
+                    // ✅ Ratio
+                    $("<td>")
+                        .append(
+                            $("<input>", {
+                                type: "number",
+                                class: "form-control",
+                                step: "0.01",
+                                readonly: true,
+                                value: ratio
+                            }).attr("name", `TblLabDetails[${index}].Ratio`)
+                        )
+                        .appendTo(row);
+
+                    $("#labDipRecipeTableBody").append(row);
+                });
+            },
+
+            error: function (xhr, status) {
+                if (status === "abort") return;
+                console.error("Lab Dip Details AJAX Error:", xhr);
+                $("#LabProductName").val("");
+                $("#labDipRecipeTableBody").html(`
+                    <tr>
+                        <td colspan="3" class="ftd-empty text-center">
+                            Unable to load Lab Dip recipe details.
+                        </td>
+                    </tr>
+                `);
+            },
+
+            complete: function () {
+                labDipRequest = null;
+            }
         });
+    });
 
     // =========================================================
     // FABRIC CHECKBOX — SINGLE SELECT + LOAD KNIT + YARN
